@@ -259,6 +259,9 @@ if $PY tools/test_backup.py; then ok "survey, copy, verify, incremental, refused
 step "backup from the command line, as an assistant runs it"
 if $PY tools/test_cli_backup.py; then ok "--check --json, --only, --skip, and the phone is only read"; else bad "backup command line"; fi
 
+step "getting adb, and finding it again (faked CPUs, no network)"
+if $PY tools/test_platform_tools.py; then ok "ARM Linux refused up front with what to install; a download is found by every command"; else bad "getting adb"; fi
+
 step "web interface, loaded the way a browser loads it"
 if $PY tools/test_web.py; then ok "assets load as referenced, token guards the rest, one-click backup, look first and choose"; else bad "web interface"; fi
 
