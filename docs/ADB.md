@@ -19,6 +19,23 @@ https://dl.google.com/android/repository/platform-tools-latest-windows.zip
 
 It lands in `~/.local/share/freemyandroid/platform-tools/`. Nothing is
 installed system-wide and nothing is put on your `PATH`.
+Every command finds it there by itself (`devices`, `scan`, the terminal and
+the web interface); an adb on your `PATH` or in `FMA_ADB` still comes first.
+
+**Linux on ARM** (a Raspberry Pi, an ARM laptop, Termux or proot on a phone):
+`adb get` cannot help, because Google's Linux zip is x86-64 only and there is
+no ARM build. It says so and stops, rather than downloading something that
+cannot run. Use the package manager:
+
+```sh
+sudo apt install adb              # Debian, Ubuntu, Raspberry Pi OS
+sudo dnf install android-tools    # Fedora
+sudo pacman -S android-tools      # Arch Linux ARM
+pkg install android-tools         # Termux
+```
+
+If an older version already downloaded the x86-64 one, the tool ignores it and
+says so; the `platform-tools` folder above can be deleted.
 
 **Why the binaries are not committed to this repo.** They are 9–16 MB each,
 Google updates them every few weeks, and a checked-in copy would be stale and

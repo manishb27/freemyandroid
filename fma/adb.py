@@ -41,26 +41,65 @@ def _pkg(name: str) -> str:
     return name
 
 
+# Where an Android SDK usually keeps adb, checked after PATH.
+SDK_GUESSES = (
+    "~/Android/Sdk/platform-tools/adb",
+    "~/Library/Android/sdk/platform-tools/adb",
+    "/usr/lib/android-sdk/platform-tools/adb",
+    "/opt/android-sdk/platform-tools/adb",
+)
+
+
 def find_adb() -> str:
-    """The adb binary, or a clear explanation of how to get one."""
+    """The adb binary, or a clear explanation of how to get one.
+
+    Looked for in this order: $FMA_ADB, PATH, the usual SDK folders, and last
+    the copy `./freemyandroid adb get` downloaded. Every command (devices,
+    scan, the terminal and web interfaces) comes through here, so a download
+    is picked up everywhere without setting FMA_ADB (issue #2)."""
+    from . import platform_tools as pt       # here, not at the top: import cycle
+
     env = os.environ.get("FMA_ADB")
     if env:
-        if os.path.isfile(env) and os.access(env, os.X_OK):
-            return env
-        raise AdbError(f"FMA_ADB points at {env!r}, which is not an executable file")
+        if not (os.path.isfile(env) and os.access(env, os.X_OK)):
+            raise AdbError(f"FMA_ADB points at {env!r}, which is not an executable file")
+        other = pt.wrong_cpu(env)
+        if other:
+            raise AdbError(f"FMA_ADB points at an adb built for {other}, which "
+                           f"cannot run on {pt.host_machine()}.\n" + pt.NATIVE_ADB_HELP)
+        return env
     found = shutil.which("adb")
     if found:
         return found
-    for guess in (
-        os.path.expanduser("~/Android/Sdk/platform-tools/adb"),
-        os.path.expanduser("~/Library/Android/sdk/platform-tools/adb"),
-        "/usr/lib/android-sdk/platform-tools/adb",
-        "/opt/android-sdk/platform-tools/adb",
-    ):
-        if os.access(guess, os.X_OK):
+    for guess in SDK_GUESSES:
+        guess = os.path.expanduser(guess)
+        if os.access(guess, os.X_OK) and not pt.wrong_cpu(guess):
             return guess
+    try:
+        ours = pt.installed_adb()
+    except pt.ToolsError:                     # a platform with no zip at all
+        ours = None
+    if ours:
+        return ours
+
+    # Nothing usable. Say what happened to a download that is there but cannot run.
+    try:
+        stale = pt.installed_path()
+        other = os.path.isfile(stale) and pt.wrong_cpu(stale)
+        why = pt.unsupported_reason()
+    except pt.ToolsError:
+        other, why = None, None
+    if other:
+        raise AdbError(
+            f"adb not found. The one in {os.path.dirname(stale)} was downloaded "
+            f"for {other} and cannot run on {pt.host_machine()}; it is safe to "
+            "delete that folder.\n" + pt.NATIVE_ADB_HELP)
+    if why:
+        raise AdbError("adb not found. " + why)
     raise AdbError(
-        "adb not found. Install the Android platform tools:\n"
+        "adb not found. The quickest way is to let this tool fetch Google's:\n"
+        "  ./freemyandroid adb get\n"
+        "Or install the Android platform tools:\n"
         "  Debian/Ubuntu  sudo apt install adb\n"
         "  Fedora         sudo dnf install android-tools\n"
         "  Arch           sudo pacman -S android-tools\n"

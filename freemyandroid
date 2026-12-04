@@ -199,9 +199,13 @@ def cmd_adb(argv: list[str]) -> int:
         print(f"{len(paths)} zips in {dest} (linux, macOS, Windows)")
         return 0
     if sub == "get":
-        print(f"platform: {pt.host_platform()}")
-        print(f"source:   {pt.url_for()}")
-        path = pt.ensure(progress=progress)
+        try:
+            print(f"platform: {pt.host_platform()} on {pt.host_machine() or 'unknown CPU'}")
+            print(f"source:   {pt.url_for()}")
+            path = pt.ensure(progress=progress)
+        except pt.ToolsError as e:
+            print(f"\n{e}")
+            return 1
         print(f"\nadb: {path}")
         return 0
     print("usage: freemyandroid adb [get|where|bundle <dir>]")

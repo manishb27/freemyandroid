@@ -4,6 +4,29 @@ Notable changes. Versions follow [semver](https://semver.org): the package
 lists and the JSON data formats are part of the public surface, so a breaking
 change to those is a major bump.
 
+## Unreleased
+
+### Fixed
+
+- **`adb get` on Linux ARM, and a downloaded adb nobody used** ([#2](https://github.com/manishb27/freemyandroid/issues/2)).
+  `adb get` looked only at the operating system, so on an aarch64 Linux
+  machine it downloaded Google's x86-64 build, which cannot run there. Google
+  publishes no ARM build for Linux, so it now stops before downloading and
+  says which package to install instead. And an adb that `adb get` did put in
+  place was found only by `adb get` itself: `devices`, `scan` and the
+  terminal and web interfaces still said "adb not found". Every command now
+  finds it. A download for the wrong CPU, or `FMA_ADB` pointing at one, is
+  named as such instead of failing with "No such file or directory", and a
+  fresh download is run once (`adb version`) before it is reported as
+  working. Reported by @parasunc.
+- **Phones with a second profile** (Samsung Secure Folder, OnePlus Parallel
+  Apps) failed at the first step: listing apps across every profile is
+  refused. Only the main profile is read now, the one the tool changes.
+- **Installing Fossify Launcher, Simple Launcher or Kvaesitso** did not make
+  it the home screen, though the web page said it had.
+- **Samsung DiagMon is risky now, not safe.** Switched off on One UI 5 it
+  restarts and crashes several times a second and the phone crawls.
+
 ## 1.2.0 — 2026-11-18
 
 ### The backup looks around, and you choose
