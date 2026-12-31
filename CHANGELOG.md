@@ -6,6 +6,19 @@ change to those is a major bump.
 
 ## Unreleased
 
+### Added
+
+- **Homedroid in the app catalogue**, the easiest way to turn an old phone
+  into a home server (no root, no Termux, a web dashboard on port 8800).
+  Fetched from its own GitHub releases, the APK for the phone's processor. The
+  Developer / server profile exempts it from doze like Termux, and suggests it.
+  See docs/SERVER.md.
+- **GitHub's published SHA-256 is enforced** for every app fetched from a
+  GitHub release: a file that does not match the digest GitHub lists for that
+  asset is refused and not cached.
+- **Apps can say which Android they need** (`min_sdk` in apps.json). An app
+  the phone is too old for is refused with a sentence before it is downloaded.
+
 ### Fixed
 
 - **`adb get` on Linux ARM, and a downloaded adb nobody used** ([#2](https://github.com/manishb27/freemyandroid/issues/2)).

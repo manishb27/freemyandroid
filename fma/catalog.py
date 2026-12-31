@@ -9,8 +9,11 @@ What this does and does not promise:
 
   * The transport is HTTPS to a host we hard-coded. That is the trust anchor.
   * Every download's SHA-256 is recorded. A pinned `sha256` in apps.json is
-    enforced; without one, the hash is written to the cache so the *next*
-    fetch of the same version is verified against the first.
+    enforced. For a GitHub release, the SHA-256 GitHub publishes for that
+    exact file (the asset's `digest`) is enforced too, so a file altered on
+    the way, or swapped on a mirror the redirect lands on, is refused. Without
+    either, the hash is written to the cache so the *next* fetch of the same
+    version is verified against the first.
   * It does not verify the APK's signing certificate. Doing that properly
     needs apksigner from the Android build-tools, which most people running
     this will not have. If you have it, `verify_signature()` uses it.
@@ -69,6 +72,7 @@ class App:
     ram_kb: int = 0
     prerelease: bool = False    # the project only tags betas (see Lawnchair)
     exclude: str = ""           # regex of asset names to refuse
+    min_sdk: int = 0            # oldest Android (API level) the app installs on; 0 = any
     recommend: list[str] = field(default_factory=list)
 
     @property
@@ -114,6 +118,25 @@ def _get(url: str, *, accept: str = "*/*") -> bytes:
 
 
 # --- working out the URL ----------------------------------------------------
+
+
+def unsupported(app: App, sdk: int) -> str:
+    """Why `app` cannot go on a phone with this API level, or '' if it can.
+
+    Checked before downloading: a 50 MB APK that then fails with "There was a
+    problem parsing the package" helps nobody."""
+    if app.min_sdk and sdk and sdk < app.min_sdk:
+        return (f"{app.name} needs Android {ANDROID_NAMES.get(app.min_sdk, f'API {app.min_sdk}')} "
+                f"or newer, and this phone runs {ANDROID_NAMES.get(sdk, f'API {sdk}')}.")
+    return ""
+
+
+# API level -> the version people know, for the message above.
+ANDROID_NAMES = {21: "5", 22: "5.1", 23: "6", 24: "7", 25: "7.1", 26: "8", 27: "8.1", 28: "9",
+                 29: "10", 30: "11", 31: "12", 32: "12L", 33: "13", 34: "14", 35: "15", 36: "16"}
+
+# The SHA-256 GitHub published for each release asset we resolved, by download URL.
+_PUBLISHED: dict[str, str] = {}
 
 
 def resolve(app: App, abi: str = "") -> tuple[str, str]:
@@ -207,6 +230,9 @@ def _resolve_github(app: App, abi: str = "") -> tuple[str, str]:
         best = assets[0]
         if _asset_rank(best.get("name", ""), abi)[0] == 3:
             continue        # wrong architecture; try an older release
+        digest = best.get("digest") or ""
+        if digest.startswith("sha256:"):
+            _PUBLISHED[best["browser_download_url"]] = digest[7:].lower()
         return best["browser_download_url"], tag
 
     # Built outside the f-strings: a backslash inside an f-string expression
@@ -241,7 +267,7 @@ def fetch(app: App, *, abi: str = "",
 
     if os.path.isfile(path) and not force:
         digest = _sha256_file(path)
-        expected = app.sha256 or known.get(name)
+        expected = app.sha256 or _PUBLISHED.get(url) or known.get(name)
         if expected and digest != expected:
             raise CatalogError(
                 f"{name} in the cache does not match the hash we recorded "
@@ -278,6 +304,12 @@ def fetch(app: App, *, abi: str = "",
         raise CatalogError(
             f"{app.name}: SHA-256 mismatch. Expected {app.sha256[:12]}, "
             f"got {digest[:12]}. Not installing it.")
+    published = _PUBLISHED.get(url)
+    if published and digest != published:
+        _unlink(tmp)
+        raise CatalogError(
+            f"{app.name}: the download does not match the SHA-256 GitHub publishes "
+            f"for it ({digest[:12]} vs {published[:12]}). Not installing it.")
     if not _looks_like_apk(tmp):
         _unlink(tmp)
         raise CatalogError(

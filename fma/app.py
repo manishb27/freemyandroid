@@ -723,6 +723,10 @@ def show_apps(sc: Screen, prof: device.Profile, ctx: profiles.Context) -> None:
             sc.put(3 + i, 2, line, attr(C_OK if ok else C_BAD))
         sc.put(h - 4, 2, f"→ {a.name}", attr(C_TITLE))
         sc.s.refresh()
+        why = catalog.unsupported(a, prof.sdk)
+        if why:
+            log.append((f"✗ {why}", False))
+            continue
         try:
             path = catalog.fetch(a, abi=abi)
         except catalog.CatalogError as e:

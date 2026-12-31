@@ -350,6 +350,12 @@ error in any log. Together with a doze exemption and *stay awake while
 charging*, that is the difference between a phone that serves something and a
 phone that used to.
 
+**The easiest way to give an old phone a job is
+[Homedroid](https://github.com/sudiptacmd/homedroid):** one app, a web dashboard,
+and file sharing, Jellyfin, photo backup or Home Assistant switched on from it.
+It is in the app catalogue (fetched from its GitHub releases and checked
+against the SHA-256 GitHub publishes), and the `dev` profile keeps it running.
+
 **Real Docker cannot run on an unrooted phone.** `dockerd` needs kernel
 namespaces, cgroups and overlayfs, and Android grants an app none of the
 three. Rooting helps less than people expect. Four things do work, and

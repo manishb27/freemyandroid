@@ -21,11 +21,47 @@ fails on kernels missing the cgroup layout `runc` wants. Getting native Docker
 genuinely working means compiling a custom kernel with the right namespace and
 cgroup options and flashing it.
 
-So: four paths, none of which is "install Docker".
+So: one app and four paths, none of which is "install Docker".
 
-## The four paths
+## The easiest: Homedroid
 
-### 1. Termux + proot-distro — start here
+[Homedroid](https://github.com/sudiptacmd/homedroid) (Sudipta Goswami, GPL-3.0)
+is one APK that turns the phone into a home server with no root and no Termux.
+Start it, open the dashboard it shows (`http://<phone>:8800`, password under
+*Dashboard login*) from a computer on the same network, and switch on what you
+want: file sharing over SFTP, Jellyfin, Immich photo backup, Home Assistant,
+AdGuard Home, Syncthing, Tailscale, Cloudflare Tunnel and more. It runs the
+ones that need Linux inside its own Alpine userland, the same proot idea as
+path 1, packaged so that nobody has to type it.
+
+With Free My Android:
+
+```sh
+./freemyandroid web          # Apps -> Homedroid; or the Developer / server profile
+```
+
+- It is in the app catalogue, fetched from Homedroid's own GitHub releases,
+  the right APK for the phone's processor, and checked against the SHA-256
+  GitHub publishes for that file before it is installed.
+- It needs **Android 8 or newer**; on an older phone the tool says so before
+  downloading 55 MB. Immich, Home Assistant, Jellyfin and local AI also need a
+  64-bit phone.
+- The **Developer / server** profile does the keeping-alive part below for it:
+  the phantom process killer off, Homedroid exempt from doze, the phone awake
+  on the charger. Homedroid's own guide asks for these by hand.
+- It asks for wide access: all files, camera and microphone (its webcam
+  feature), location (for Wi-Fi details) and installing packages (its own
+  updates). That is the price of one app doing everything; know it before you
+  put it on a phone with your life on it. An old phone is the right place.
+- Create the admin account in Jellyfin, Immich or Home Assistant straight
+  after switching it on: whoever opens it first becomes the owner.
+
+This is someone else's project. Free My Android installs it and keeps it alive;
+it does not run it and has not reviewed its code.
+
+## The four paths, by hand
+
+### 1. Termux + proot-distro — start here if you want it by hand
 
 A Debian or Ubuntu userland running under PRoot, no containers involved. You
 run the service directly, the way you would on a VPS in 2012.
@@ -176,6 +212,10 @@ Do not forward a port from your router to a phone. Two better options:
   want something on the public internet with a real certificate.
 
 ## The web panel — designed, not yet built
+
+*Since this was written, Homedroid (above) has shipped most of it: a web
+dashboard that starts and stops services on the phone, without Docker. Unless
+it turns out not to fit, `fmaserve` stays a design.*
 
 You asked for something like Dokploy: a page you open, pick a service, press
 start. Every existing panel in that space — Dokploy, CasaOS, Portainer,

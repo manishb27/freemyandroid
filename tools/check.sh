@@ -259,6 +259,9 @@ if $PY tools/test_backup.py; then ok "survey, copy, verify, incremental, refused
 step "backup from the command line, as an assistant runs it"
 if $PY tools/test_cli_backup.py; then ok "--check --json, --only, --skip, and the phone is only read"; else bad "backup command line"; fi
 
+step "app catalogue: published hashes and Android versions (no network)"
+if $PY tools/test_catalog.py; then ok "GitHub's SHA-256 enforced, too-old Android stopped before downloading"; else bad "app catalogue"; fi
+
 step "getting adb, and finding it again (faked CPUs, no network)"
 if $PY tools/test_platform_tools.py; then ok "ARM Linux refused up front with what to install; a download is found by every command"; else bad "getting adb"; fi
 

@@ -423,6 +423,10 @@ class Api:
             abi = self.s.prof.abi
             actions = []
             for a in apps:
+                why = catalog.unsupported(a, self.s.prof.sdk)
+                if why:
+                    self.s.say(why, ok=False)
+                    continue
                 self.s.say(f"Fetching {a.name} from {a.origin}…")
                 try:
                     path = catalog.fetch(a, abi=abi)
