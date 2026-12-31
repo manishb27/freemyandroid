@@ -39,9 +39,9 @@
     {"kind": "setting", "target": "global/animator_duration_scale", "value": "0", "label": "No animator duration", "risk": "safe"},
     {"kind": "doze_allow", "target": "com.termux", "label": "Exempt Termux from battery optimisation", "note": "Without this, doze suspends the whole Termux process group whenever the screen has been off for a while and your service stops answering.", "risk": "safe", "only_if_installed": true},
     {"kind": "doze_allow", "target": "com.termux.boot", "label": "Exempt Termux:Boot from battery optimisation", "risk": "safe", "only_if_installed": true},
-    {"kind": "doze_allow", "target": "dev.homedroid", "label": "Exempt Homedroid from battery optimisation", "note": "Homedroid's own setup asks for this by hand (and on Samsung, for 'Never sleeping apps'). With the exemption, doze does not suspend the server when the screen has been off for a while.", "risk": "safe", "only_if_installed": true}
+    {"kind": "doze_allow", "target": "dev.homedroid", "label": "Exempt Free My Android Server (Homedroid) from battery optimisation", "note": "Its own setup asks for this by hand (and on Samsung, for 'Never sleeping apps'). With the exemption, doze does not suspend the server when the screen has been off for a while.", "risk": "safe", "only_if_installed": true}
   ],
-  "suggest_apps": ["termux", "termux-boot", "tailscale", "homedroid"],
+  "suggest_apps": ["termux", "termux-boot", "tailscale", "fma-server"],
   "server": {
     "note": "See docs/SERVER.md. The short version: real Docker cannot run on an unrooted phone, because dockerd needs kernel namespaces, cgroups and overlayfs and Android gives an app none of them. Four things do work.",
     "paths": [

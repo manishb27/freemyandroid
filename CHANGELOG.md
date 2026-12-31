@@ -8,11 +8,12 @@ change to those is a major bump.
 
 ### Added
 
-- **Homedroid in the app catalogue**, the easiest way to turn an old phone
-  into a home server (no root, no Termux, a web dashboard on port 8800).
-  Fetched from its own GitHub releases, the APK for the phone's processor. The
-  Developer / server profile exempts it from doze like Termux, and suggests it.
-  See docs/SERVER.md.
+- **Free My Android Server in the app catalogue**, the easiest way to turn an old phone
+  into a home server (no root, no Termux, a web dashboard on port 8800). It
+  installs Homedroid, an open-source app by Sudipta Goswami, from its own
+  GitHub releases, the APK for the phone's processor. The Developer / server
+  profile exempts it from doze like Termux, and suggests it. See
+  docs/SERVER.md.
 - **GitHub's published SHA-256 is enforced** for every app fetched from a
   GitHub release: a file that does not match the digest GitHub lists for that
   asset is refused and not cached.

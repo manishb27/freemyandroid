@@ -23,41 +23,41 @@ cgroup options and flashing it.
 
 So: one app and four paths, none of which is "install Docker".
 
-## The easiest: Homedroid
+## The easiest: Free My Android Server
 
-[Homedroid](https://github.com/sudiptacmd/homedroid) (Sudipta Goswami, GPL-3.0)
-is one APK that turns the phone into a home server with no root and no Termux.
-Start it, open the dashboard it shows (`http://<phone>:8800`, password under
-*Dashboard login*) from a computer on the same network, and switch on what you
-want: file sharing over SFTP, Jellyfin, Immich photo backup, Home Assistant,
-AdGuard Home, Syncthing, Tailscale, Cloudflare Tunnel and more. It runs the
-ones that need Linux inside its own Alpine userland, the same proot idea as
-path 1, packaged so that nobody has to type it.
+Free My Android Server turns the phone into a home server with no root and no Termux. Start it,
+open the dashboard it shows (`http://<phone>:8800`, password under *Dashboard
+login*) from a computer on the same network, and switch on what you want: file
+sharing over SFTP, Jellyfin, Immich photo backup, Home Assistant, AdGuard Home,
+Syncthing, Tailscale, Cloudflare Tunnel and more. The services that need Linux
+run inside an Alpine userland on the phone, the same proot idea as path 1,
+packaged so that nobody has to type it.
 
-With Free My Android:
+**Credit where it is due:** the server itself is
+[Homedroid](https://github.com/sudiptacmd/homedroid), an open-source app by
+Sudipta Goswami (GPL-3.0), and that is the name it shows on the phone. Free My
+Android picks the right build, checks it, installs it and keeps it alive; it
+does not run it and has not reviewed its code.
 
 ```sh
-./freemyandroid web          # Apps -> Homedroid; or the Developer / server profile
+./freemyandroid web          # Apps -> Free My Android Server; or the Developer / server profile
 ```
 
-- It is in the app catalogue, fetched from Homedroid's own GitHub releases,
-  the right APK for the phone's processor, and checked against the SHA-256
-  GitHub publishes for that file before it is installed.
+- It is fetched from Homedroid's own GitHub releases, the APK for the phone's
+  processor, and checked against the SHA-256 GitHub publishes for that file
+  before it is installed.
 - It needs **Android 8 or newer**; on an older phone the tool says so before
   downloading 55 MB. Immich, Home Assistant, Jellyfin and local AI also need a
   64-bit phone.
 - The **Developer / server** profile does the keeping-alive part below for it:
-  the phantom process killer off, Homedroid exempt from doze, the phone awake
-  on the charger. Homedroid's own guide asks for these by hand.
+  the phantom process killer off, the server app exempt from doze, the phone
+  awake on the charger, all of which Homedroid's own guide asks for by hand.
 - It asks for wide access: all files, camera and microphone (its webcam
   feature), location (for Wi-Fi details) and installing packages (its own
-  updates). That is the price of one app doing everything; know it before you
-  put it on a phone with your life on it. An old phone is the right place.
+  updates). That is the price of one app doing everything; an old phone is
+  the right place for it, not the one in your pocket.
 - Create the admin account in Jellyfin, Immich or Home Assistant straight
   after switching it on: whoever opens it first becomes the owner.
-
-This is someone else's project. Free My Android installs it and keeps it alive;
-it does not run it and has not reviewed its code.
 
 ## The four paths, by hand
 
@@ -213,7 +213,7 @@ Do not forward a port from your router to a phone. Two better options:
 
 ## The web panel — designed, not yet built
 
-*Since this was written, Homedroid (above) has shipped most of it: a web
+*Since this was written, Homedroid, the app behind Free My Android Server (above), has shipped most of it: a web
 dashboard that starts and stops services on the phone, without Docker. Unless
 it turns out not to fit, `fmaserve` stays a design.*
 
